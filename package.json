@@ -1,0 +1,76 @@
+{
+  "name": "@mosetta/media-library",
+  "version": "0.0.1",
+  "license": "MIT",
+  "description": "Mosetta Media Library palette providing the /workbench/media project media browser and asset manager.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mosetta/media.git"
+  },
+  "type": "module",
+  "files": [
+    "tiles",
+    "assets",
+    "site-pages.json",
+    "README.md"
+  ],
+  "exports": {
+    "./media": "./tiles/media/media.component.tsx",
+    "./site-pages.json": "./site-pages.json"
+  },
+  "mosetta": {
+    "title": "Media Library",
+    "description": "Browse, upload, crop, inspect, and reuse project images and videos across pages and prefabs.",
+    "icon": "./assets/icon.svg",
+    "cover": "./assets/cover.svg"
+  },
+  "dependencies": {
+    "@mosetta/core": "0.0.61-stage.20261217121546",
+    "@mosetta/di": "0.0.61-stage.20261217121546",
+    "@mosetta/media-picker": "stage",
+    "@mosetta/react": "0.0.61-stage.20261217121546",
+    "@mosetta/runtime": "0.0.61-stage.20261217121546",
+    "@mosetta/ui": "0.0.61-stage.20261217121546",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@mosetta/cli": "0.0.61-stage.20261217121546",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "jsdom": "26.1.0",
+    "oxlint": "1.95.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "scripts": {
+    "lint": "oxlint --deny-warnings tiles test tools",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "build": "mosetta build --root .",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test:unit && node tools/checkBuild.mjs",
+    "test": "pnpm run check"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.2.0",
+      "react-dom": "19.2.0",
+      "scheduler": "0.27.0",
+      "@mosetta/app-kit": "0.0.1-stage.20261217204730",
+      "@mosetta/content": "0.0.61-stage.20261217121546",
+      "@mosetta/core": "0.0.61-stage.20261217121546",
+      "@mosetta/di": "0.0.61-stage.20261217121546",
+      "@mosetta/react": "0.0.61-stage.20261217121546",
+      "@mosetta/runtime": "0.0.61-stage.20261217121546",
+      "@mosetta/ui": "0.0.61-stage.20261217121546"
+    }
+  }
+}

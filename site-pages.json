@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "pages",
+      "name": "workbenchMedia",
+      "document": {
+        "id": "workbenchMedia",
+        "reference": "@mosetta/editor@live/page",
+        "pattern": "/workbench/media",
+        "fallback": "@mosetta/editor@live/hostFallback",
+        "settings": {
+          "versions": {
+            "shared": {
+              "react": {
+                "singleton": true
+              },
+              "react-dom": {
+                "singleton": true
+              },
+              "scheduler": {
+                "singleton": true
+              },
+              "@mosetta/di": {
+                "singleton": true
+              },
+              "@mosetta/runtime": {
+                "singleton": true
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": "platform-workbench",
+            "reference": "@mosetta/editor@live/workbench/prefab",
+            "children": [
+              {
+                "id": "workbench-media",
+                "reference": "@mosetta/media-library@0.0.1/media",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
