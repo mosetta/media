@@ -15,7 +15,7 @@
     "README.md"
   ],
   "exports": {
-    "./media": "./tiles/media/media.component.tsx",
+    "./*": "./tiles/*/*.component.tsx",
     "./site-pages.json": "./site-pages.json"
   },
   "mosetta": {
@@ -25,17 +25,17 @@
     "cover": "./assets/cover.svg"
   },
   "dependencies": {
-    "@mosetta/core": "0.0.61-stage.20261217121546",
-    "@mosetta/di": "0.0.61-stage.20261217121546",
-    "@mosetta/media-picker": "stage",
-    "@mosetta/react": "0.0.61-stage.20261217121546",
-    "@mosetta/runtime": "0.0.61-stage.20261217121546",
-    "@mosetta/ui": "0.0.61-stage.20261217121546",
+    "@mosetta/core": "0.0.63",
+    "@mosetta/di": "0.0.63",
+    "@mosetta/media-picker": "0.0.1-stage.20261222101723",
+    "@mosetta/react": "0.0.63",
+    "@mosetta/runtime": "0.0.63",
+    "@mosetta/ui": "0.0.63",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
   "devDependencies": {
-    "@mosetta/cli": "0.0.61-stage.20261217121546",
+    "@mosetta/cli": "0.0.63",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -45,7 +45,7 @@
     "vitest": "3.2.7"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings tiles test tools",
+    "lint": "oxlint --deny-warnings tiles test tools scripts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
     "build": "mosetta build --root .",
@@ -63,14 +63,7 @@
     "overrides": {
       "react": "19.2.0",
       "react-dom": "19.2.0",
-      "scheduler": "0.27.0",
-      "@mosetta/app-kit": "0.0.1-stage.20261217204730",
-      "@mosetta/content": "0.0.61-stage.20261217121546",
-      "@mosetta/core": "0.0.61-stage.20261217121546",
-      "@mosetta/di": "0.0.61-stage.20261217121546",
-      "@mosetta/react": "0.0.61-stage.20261217121546",
-      "@mosetta/runtime": "0.0.61-stage.20261217121546",
-      "@mosetta/ui": "0.0.61-stage.20261217121546"
+      "scheduler": "0.27.0"
     }
   }
 }

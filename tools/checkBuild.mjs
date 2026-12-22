@@ -5,17 +5,42 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const { name, version } = read('package.json');
-const out = mkdtempSync(join(tmpdir(), 'mosetta-media-build-'));
-try {
-  execFileSync('pnpm', ['exec', 'mosetta', 'build', '--root', '.', '--standalone', '--out', out], { stdio: 'inherit' });
-  const dir = join(out, 'public', `${name}@${version}`);
+
+export function verifyBuild(out) {
+  const { name, version } = read('package.json');
+  const palette = `${name}@${version}`;
+  const dir = join(out, 'public', palette);
   const manifest = read(join(dir, 'manifest.json'));
   assert.equal(manifest.pkg, name);
   assert.equal(manifest.release, version);
   const actual = manifest.entities.filter((e) => e.reference.type === 'component').map((e) => e.reference.name).sort();
   const expected = globSync('tiles/**/*.component.tsx').map((file) => basename(file, '.component.tsx')).sort();
   assert.deepEqual(actual, expected);
-} finally {
-  rmSync(out, { recursive: true, force: true });
+
+  const component = (tile) => manifest.entities.find((e) => e.id === `${palette}/${tile}/component`);
+  assert.equal(component('mediaLink').extendsSlot.target, 'workbench.sidebar.links');
+
+  const pages = read(join(dir, 'site-pages.json'));
+  assert.equal(pages.palette, name);
+  assert.equal(pages.version, version);
+  assert.equal(pages.entries.length, 1);
+  const [entry] = pages.entries;
+  assert.equal(entry.kind, 'pages');
+  assert.equal(entry.name, 'workbenchMedia');
+  assert.equal(entry.document.pattern, '/workbench/media');
+  assert.match(entry.document.reference, /^@mosetta\/editor@\d+\.\d+\.\d+\/page$/);
+  assert.equal(entry.document.fallback, entry.document.reference.replace('/page', '/hostFallback'));
+  const [shell] = entry.document.children;
+  assert.equal(shell.reference, '@mosetta/editor@live/workbench/prefab');
+  assert.equal(shell.children[0].reference, `${palette}/media`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const out = mkdtempSync(join(tmpdir(), 'mosetta-media-build-'));
+  try {
+    execFileSync('pnpm', ['exec', 'mosetta', 'build', '--root', '.', '--standalone', '--out', out], { stdio: 'inherit' });
+    verifyBuild(out);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 }

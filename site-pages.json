@@ -1,14 +1,16 @@
 {
   "format": 1,
+  "palette": "@mosetta/media-library",
+  "version": "0.0.1",
   "entries": [
     {
       "kind": "pages",
       "name": "workbenchMedia",
       "document": {
         "id": "workbenchMedia",
-        "reference": "@mosetta/editor@live/page",
+        "reference": "@mosetta/editor@0.0.172/page",
         "pattern": "/workbench/media",
-        "fallback": "@mosetta/editor@live/hostFallback",
+        "fallback": "@mosetta/editor@0.0.172/hostFallback",
         "settings": {
           "versions": {
             "shared": {
@@ -38,6 +40,7 @@
               {
                 "id": "workbench-media",
                 "reference": "@mosetta/media-library@0.0.1/media",
+                "settings": {},
                 "children": []
               }
             ]

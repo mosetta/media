@@ -35,13 +35,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Publish palette to staging catalog
+      - run: node scripts/stage.mjs prepare "${{ inputs.target }}"
+      - run: node scripts/stage.mjs publish "${{ inputs.target }}"
         env:
           MOSETTA_TOKEN: ${{ secrets.MOSETTA_API_TOKEN }}
-        run: |
-          if [ "${{ inputs.target }}" = "stage-vps" ]; then
-            HOST="https://mosetta.link"
-          else
-            HOST="https://mosetta.dev"
-          fi
-          pnpm exec mosetta publish --root . --host "$HOST"
