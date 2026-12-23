@@ -1,0 +1,34 @@
+{
+  "id": "home",
+  "reference": "@mosetta/editor@0.0.172/page",
+  "pattern": "/",
+  "fallback": "@mosetta/editor@0.0.172/hostFallback",
+  "ssr": true,
+  "meta": {
+    "title": "Mosetta Media Library — Project Asset Manager Palette",
+    "description": "Browse, upload, crop, inspect, and reuse project images and videos across Mosetta pages and prefabs."
+  },
+  "settings": {
+    "versions": {
+      "shared": {
+        "react": { "singleton": true },
+        "react-dom": { "singleton": true },
+        "scheduler": { "singleton": true },
+        "@mosetta/di": { "singleton": true },
+        "@mosetta/runtime": { "singleton": true }
+      }
+    }
+  },
+  "children": [
+    {
+      "id": "media-showcase",
+      "reference": "@mosetta/media-library@0.0.1/mediaShowcase",
+      "children": [],
+      "settings": {
+        "cabinetOrigin": "https://platform.mosetta.link",
+        "docsOrigin": "https://docs.mosetta.dev",
+        "projectOrigin": "https://media.mosetta.link"
+      }
+    }
+  ]
+}
