@@ -1,7 +1,7 @@
 {
   "format": 1,
   "palette": "@mosetta/media-library",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "entries": [
     {
       "kind": "pages",
@@ -39,7 +39,7 @@
             "children": [
               {
                 "id": "workbench-media",
-                "reference": "@mosetta/media-library@0.0.1/media",
+                "reference": "@mosetta/media-library@0.0.2/media",
                 "settings": {},
                 "children": []
               }

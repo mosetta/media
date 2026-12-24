@@ -1,6 +1,6 @@
 {
   "name": "@mosetta/media-library",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "MIT",
   "description": "Mosetta Media Library palette providing the /workbench/media project media browser and asset manager.",
   "repository": {
