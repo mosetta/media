@@ -2,7 +2,7 @@
 import { DiContainer } from '@mosetta/di';
 import { resetHostMediaCapabilityCache } from '@mosetta/media-picker';
 import { MEDIA_UPLOAD_TOKEN, ProvideDi } from '@mosetta/react/internal';
-import { PREVIEW_TYPE_TOKEN } from '@mosetta/runtime/client';
+import { PREVIEW_TYPE_TOKEN, ROUTER_TOKEN } from '@mosetta/runtime/client';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -99,6 +99,15 @@ describe('@mosetta/media-library', () => {
     di.registerValueOfToken(MEDIA_UPLOAD_TOKEN, {
       upload: vi.fn(() => Promise.resolve(item.reference)),
     });
+    const routerSnapshot = { pending: false, href: '/workbench/media' };
+    di.registerValueOfToken(ROUTER_TOKEN, {
+      active: false,
+      snapshot: () => routerSnapshot,
+      subscribe: () => () => {},
+      navigate: () => Promise.resolve(false),
+      back: () => {},
+      attach: () => () => {},
+    });
 
     act(() => {
       root.render(
@@ -113,5 +122,35 @@ describe('@mosetta/media-library', () => {
     const tiles = host.querySelectorAll('[data-test-id="media-item"]');
     expect(tiles.length).toBe(1);
     expect(tiles[0]?.textContent).toContain('Hero Image');
+
+    // Open Upload media modal and verify NovaContour dialog structure in portal.
+    const uploadButton = host.querySelector<HTMLButtonElement>('[data-test-id="media-upload"]');
+    act(() => {
+      uploadButton?.click();
+    });
+    const uploadBackdrop = document.body.querySelector('[data-test-id="media-upload-modal-backdrop"]');
+    const uploadDialog = document.body.querySelector('[data-test-id="media-upload-modal"]');
+    expect(uploadBackdrop?.classList.contains('nc-dialog-backdrop')).toBe(true);
+    expect(uploadBackdrop?.classList.contains('wb-scope')).toBe(true);
+    expect(uploadDialog?.classList.contains('nc-dialog')).toBe(true);
+    expect(uploadDialog?.querySelector('.nc-dialog__close')).not.toBeNull();
+
+    act(() => {
+      uploadDialog?.querySelector<HTMLButtonElement>('.nc-dialog__close')?.click();
+    });
+    expect(document.body.querySelector('[data-test-id="media-upload-modal"]')).toBeNull();
+
+    // Open file detail modal and verify dialog + Composer structure in portal.
+    act(() => {
+      (tiles[0] as HTMLButtonElement | undefined)?.click();
+    });
+    const detailBackdrop = document.body.querySelector('[data-test-id="media-detail-modal-backdrop"]');
+    const detailDialog = document.body.querySelector('[data-test-id="media-detail-modal"]');
+    expect(detailBackdrop?.classList.contains('nc-dialog-backdrop')).toBe(true);
+    expect(detailBackdrop?.classList.contains('wb-scope')).toBe(true);
+    expect(detailDialog?.classList.contains('nc-dialog')).toBe(true);
+    expect(detailDialog?.querySelector('.nc-dialog__close')).not.toBeNull();
+    expect(detailDialog?.querySelector('.dui-composer')).not.toBeNull();
+    expect(detailDialog?.textContent).toContain('Where this file appears');
   });
 });

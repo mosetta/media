@@ -14,6 +14,9 @@ import {
   detectHostMediaCapability,
 } from '@mosetta/media-picker';
 import type { IMediaUsage } from '@mosetta/media-picker';
+import '@mosetta/ui/composer.css';
+import '@mosetta/ui/dialog.css';
+import '@mosetta/ui/select.css';
 import '@mosetta/media-picker/styles.css';
 import { defineComponentSide, useIsPreviewMode } from '@mosetta/react';
 import type { IMediaUpload } from '@mosetta/react/editor';
