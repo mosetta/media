@@ -37,7 +37,15 @@ if (phase === 'prepare') {
 assert.equal(await fs.readFile('dist/stage.txt', 'utf8'), stage, 'Prepare this stage first');
 const manifest = await read(pub + '/manifest.json');
 assert.equal(manifest.release, pkg.version);
-verifyBuild('dist');
+const { checkedDeps, dialogDep } = verifyBuild('dist', { allowOmittedReleasedDeps: true });
+for (const { dep, local } of checkedDeps) {
+  if (local) continue;
+  const css = (await fetchFile(dep)).toString('utf8');
+  assert.ok(css.length > 0, `Expected non-empty remote stylesheet ${dep}`);
+  if (dep === dialogDep) {
+    assert.match(css, /\.nc-dialog-backdrop\{[^}]*position:\s*fixed/);
+  }
+}
 
 if (phase === 'publish') {
   const args = ['push', '--root', '.', '--target', stage, '--target-path', 'palettes/' + pkg.name, '--project', project, '--cabinet', cabinet, '--api', api, '--no-build'];
