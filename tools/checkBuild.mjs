@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-export function verifyBuild(out) {
+export function verifyBuild(out, { allowOmittedReleasedDeps = false } = {}) {
   const { name, version } = read('package.json');
   const palette = `${name}@${version}`;
   const dir = join(out, 'public', palette);
@@ -27,14 +27,25 @@ export function verifyBuild(out) {
     /^deps\/@mosetta\/ui@[^/]+\/css\/select\.css$/,
     /^deps\/@mosetta\/media-picker@[^/]+\/css\/styles\.css$/,
   ];
+  const checkedDeps = [];
   for (const pattern of requiredCss) {
     const dep = mediaDeps.find((entry) => pattern.test(entry));
     assert.ok(dep, `Expected media component dependencies to include ${pattern}, got: ${mediaDeps.join(', ')}`);
-    const css = readFileSync(join(out, 'public', dep), 'utf8');
+    const localPath = join(out, 'public', dep);
+    if (!existsSync(localPath)) {
+      assert.ok(allowOmittedReleasedDeps, `Expected emitted stylesheet ${dep} in standalone build`);
+      checkedDeps.push({ dep, local: false });
+      continue;
+    }
+    const css = readFileSync(localPath, 'utf8');
     assert.ok(css.length > 0, `Expected non-empty stylesheet ${dep}`);
+    checkedDeps.push({ dep, local: true });
   }
   const dialogDep = mediaDeps.find((entry) => /^deps\/@mosetta\/ui@[^/]+\/css\/dialog\.css$/.test(entry));
-  assert.match(readFileSync(join(out, 'public', dialogDep), 'utf8'), /\.nc-dialog-backdrop\{[^}]*position:\s*fixed/);
+  const dialogLocalPath = join(out, 'public', dialogDep);
+  if (existsSync(dialogLocalPath)) {
+    assert.match(readFileSync(dialogLocalPath, 'utf8'), /\.nc-dialog-backdrop\{[^}]*position:\s*fixed/);
+  }
 
   const pages = read(join(dir, 'site-pages.json'));
   assert.equal(pages.palette, name);
@@ -49,6 +60,7 @@ export function verifyBuild(out) {
   const [shell] = entry.document.children;
   assert.equal(shell.reference, '@mosetta/editor@live/workbench/prefab');
   assert.equal(shell.children[0].reference, `${palette}/media`);
+  return { checkedDeps, dialogDep };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
