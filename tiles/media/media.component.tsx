@@ -6,7 +6,7 @@
  * @ui-case workbench.media.scale — Windowed virtualized grid renders only visible window at 1,000+ files with cursor pagination and queued thumbnails
  * @ui-case workbench.media.theme-layout [browser] — Browse media in light and dark themes at 1440 and 900 pixels
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import {
   MediaBrowser,
@@ -18,6 +18,7 @@ import '@mosetta/ui/composer.css';
 import '@mosetta/ui/dialog.css';
 import '@mosetta/ui/select.css';
 import '@mosetta/media-picker/styles.css';
+import './media.styles.css';
 import { defineComponentSide, useIsPreviewMode } from '@mosetta/react';
 import type { IMediaUpload } from '@mosetta/react/editor';
 
@@ -46,13 +47,43 @@ function useMediaLibraryUploader(preview: boolean): IMediaUpload | null {
   return hostUploader;
 }
 
+function promoteWindowedThumbnails(root: HTMLElement): void {
+  const images = root.querySelectorAll<HTMLImageElement>('img.wb-media__preview');
+  for (const img of images) {
+    // Virtual grid already limits rendered cards to the visible window + overscan; eager loading
+    // avoids deadlocking the 5-slot decode queue on below-the-fold overscan rows.
+    if (img.getAttribute('loading') === 'lazy') img.setAttribute('loading', 'eager');
+    if (img.complete && img.naturalWidth > 0 && !img.classList.contains('wb-media__preview--ready')) {
+      img.dispatchEvent(new Event('load'));
+    }
+  }
+}
+
 export function MediaLibraryRoute(): ReactElement {
   const preview = useIsPreviewMode();
   const isSsr = typeof window === 'undefined';
   const uploader = useMediaLibraryUploader(preview);
+  const pageRef = useRef<HTMLElement>(null);
+  const [tileScope, setTileScope] = useState('');
+  const modalScope = tileScope ? `wb-scope ${tileScope}` : 'wb-scope';
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root || preview) return undefined;
+    const hostClass = root.parentElement?.className
+      .split(/\s+/)
+      .find((token) => token.startsWith('m-')) ?? '';
+    if (hostClass) setTileScope(hostClass);
+    if (typeof MutationObserver === 'undefined') return undefined;
+    promoteWindowedThumbnails(root);
+    const observer = new MutationObserver(() => promoteWindowedThumbnails(root));
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [preview]);
 
   return (
-    <section className="wb-page mp-root"
+    <section ref={pageRef}
+             className="wb-page mp-root wb-media-page"
              data-test-id="media-library">
       <header className="wb-page__header">
         <div>
@@ -67,7 +98,7 @@ export function MediaLibraryRoute(): ReactElement {
       ) : (
         <MediaBrowser uploader={uploader}
                       usageHref={buildUsageHref}
-                      scopeClassName="wb-scope" />
+                      scopeClassName={modalScope} />
       )}
     </section>
   );

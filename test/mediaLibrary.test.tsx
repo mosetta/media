@@ -118,10 +118,13 @@ describe('@mosetta/media-library', () => {
     });
     await flush();
 
+    expect(host.querySelector('[data-test-id="media-library"]')?.classList.contains('wb-media-page')).toBe(true);
     expect(host.querySelector('[data-test-id="media-upload"]')).not.toBeNull();
     const tiles = host.querySelectorAll('[data-test-id="media-item"]');
     expect(tiles.length).toBe(1);
     expect(tiles[0]?.textContent).toContain('Hero Image');
+    const previewImg = tiles[0]?.querySelector<HTMLImageElement>('img.wb-media__preview');
+    expect(previewImg?.getAttribute('loading')).toBe('eager');
 
     // Open Upload media modal and verify NovaContour dialog structure in portal.
     const uploadButton = host.querySelector<HTMLButtonElement>('[data-test-id="media-upload"]');
