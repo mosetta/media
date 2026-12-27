@@ -20,6 +20,22 @@ export function verifyBuild(out) {
   const component = (tile) => manifest.entities.find((e) => e.id === `${palette}/${tile}/component`);
   assert.equal(component('mediaLink').extendsSlot.target, 'workbench.sidebar.links');
 
+  const mediaDeps = component('media').dependencies;
+  const requiredCss = [
+    /^deps\/@mosetta\/ui@[^/]+\/css\/dialog\.css$/,
+    /^deps\/@mosetta\/ui@[^/]+\/css\/composer\.css$/,
+    /^deps\/@mosetta\/ui@[^/]+\/css\/select\.css$/,
+    /^deps\/@mosetta\/media-picker@[^/]+\/css\/styles\.css$/,
+  ];
+  for (const pattern of requiredCss) {
+    const dep = mediaDeps.find((entry) => pattern.test(entry));
+    assert.ok(dep, `Expected media component dependencies to include ${pattern}, got: ${mediaDeps.join(', ')}`);
+    const css = readFileSync(join(out, 'public', dep), 'utf8');
+    assert.ok(css.length > 0, `Expected non-empty stylesheet ${dep}`);
+  }
+  const dialogDep = mediaDeps.find((entry) => /^deps\/@mosetta\/ui@[^/]+\/css\/dialog\.css$/.test(entry));
+  assert.match(readFileSync(join(out, 'public', dialogDep), 'utf8'), /\.nc-dialog-backdrop\{[^}]*position:\s*fixed/);
+
   const pages = read(join(dir, 'site-pages.json'));
   assert.equal(pages.palette, name);
   assert.equal(pages.version, version);
