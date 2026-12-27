@@ -47,6 +47,10 @@ export function verifyBuild(out, { allowOmittedReleasedDeps = false } = {}) {
     assert.match(readFileSync(dialogLocalPath, 'utf8'), /\.nc-dialog-backdrop\{[^}]*position:\s*fixed/);
   }
 
+  const mediaCss = readFileSync(join(dir, 'media', 'media.styles.css'), 'utf8');
+  assert.match(mediaCss, /\.wb-media-page\{[^}]*overflow-y:\s*auto/);
+  assert.match(mediaCss, /\.wb-media-page\{[^}]*padding:\s*24px\s+28px\s+48px/);
+
   const pages = read(join(dir, 'site-pages.json'));
   assert.equal(pages.palette, name);
   assert.equal(pages.version, version);

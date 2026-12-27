@@ -1,0 +1,99 @@
+/* Standard Workbench padding, scroll container, and NovaContour modal rules for /workbench/media (PM-0156). */
+
+.wb-media-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px 28px 48px;
+  color: var(--nc-ink);
+  background: var(--nc-bg);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--mosetta-wb-font, 15px);
+}
+
+.wb-media-page .wb-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+  flex: none;
+}
+
+.wb-media-page .wb-page__heading {
+  margin: 0;
+  font-size: calc(var(--mosetta-wb-font, 15px) + 14px);
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--nc-ink);
+}
+
+.wb-media-page .wb-page__intro {
+  max-width: 640px;
+  margin: 8px 0 0;
+  color: var(--nc-muted);
+  line-height: 1.5;
+}
+
+.wb-media-page .wb-media {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.wb-media-page .wb-media__tile:focus-visible,
+.wb-media-page .mp-btn:focus-visible,
+.wb-media-page .mp-input:focus-visible {
+  outline: none;
+}
+
+.wb-media-page .wb-media__tile:focus-visible,
+.wb-media-page .mp-input:focus-visible {
+  border-color: var(--nc-accent);
+}
+
+/* Modal viewport boundaries and unified surface inside portal scope (code-conventions §23.6). */
+.nc-dialog {
+  box-sizing: border-box;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 64px);
+  overflow: hidden;
+  background: var(--nc-surface, var(--dui-card));
+}
+
+.nc-dialog.wb-media-detail-modal,
+.nc-dialog.wb-media-upload-modal {
+  width: min(800px, calc(100vw - 48px));
+  background: var(--nc-surface, var(--dui-card));
+}
+
+.nc-dialog__header,
+.nc-dialog__desc,
+.nc-dialog__footer {
+  flex: none;
+  background: transparent;
+}
+
+.nc-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .wb-media-page {
+    padding: 16px 16px 32px;
+  }
+
+  .wb-media-page .wb-page__header {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
